@@ -1,0 +1,599 @@
+# Scrabble Word Finder Lab
+
+## Instructions
+
+In this lab, you'll get more practice with:
+
+- Using Python lists
+- Using Python dictionaries
+- Importing data (a list of words) from another Python file
+- Creating a Scrabble word finder
+- Using the list method `sort()` to order words by descending point value
+- Formatting output with f-strings and returning a result from a function
+
+**This lab should be done solo.**
+
+Make sure that you adhere to the Academic Integrity standards and do/submit your own work.
+
+Once you're done writing your functions, navigate to the Lab assignment on Gradescope and upload your `scrabble.py` and `scrabble_tests.py` files.
+
+---
+
+## Getting Started
+
+1. Create a folder named `scrabble-lab` to keep all lab-related files together.
+2. Download `wordlist.py` from the Starter Files tab and put it into your folder.
+3. Create a new file named `scrabble.py` in your `scrabble-lab` folder using the starter code at the end of these instructions.
+
+**Important:** Always keep `scrabble.py`, `scrabble_tests.py`, and `wordlist.py` in the same directory. Otherwise, Python won't be able to find (import) them.
+
+---
+
+## What Is Scrabble?
+
+Scrabble is a word game in which players take turns placing lettered tiles on a board to build words. Every letter tile is worth a number of points, and a word is worth the sum of the points of its letters.
+
+The letter point values are:
+
+| Letters | Points |
+|:---|:---:|
+| A, E, I, O, U, L, N, S, T, R | 1 |
+| D, G | 2 |
+| B, C, M, P | 3 |
+| F, H, V, W, Y | 4 |
+| K | 5 |
+| J, X | 8 |
+| Q, Z | 10 |
+
+### How to Play Scrabble: An Example
+
+At the start of the game, every player draws 7 letter tiles (their "rack") from a bag. Only you can see your own rack.
+
+On your turn, you form a word using tiles from your rack and place it on the board. Each tile can be used only once. You don't have to use every tile in your rack.
+
+The first word of the game must cover the star in the center of the board. Every later word must connect to tiles that are already on the board, and any new words that get formed by the connection must also be valid words.
+
+A word may reuse a tile already on the board, and that tile's points count too.
+
+You score the points of all the letters in your word. After your turn, you draw new tiles from the bag until you again have 7.
+
+The player with the most points when the tiles run out wins.
+
+### Example
+
+Say you draw the tiles **B, U, O, N, I** (plus two more tiles that we will ignore here).
+
+Looking at the point values, you have several options:
+
+| Word | Letter Points | Total |
+|:---|:---|:---:|
+| `obi` | O (1) + B (3) + I (1) | 5 |
+| `bun` | B (3) + U (1) + N (1) | 5 |
+| `on` | O (1) + N (1) | 2 |
+| `boon` | Needs two O tiles, but you only have one | Not allowed |
+
+Suppose you play `obi` for 5 points. Later, your opponent could play `bun` downward using the B that is already on the board. They would only need to take the U and N from their own rack.
+
+```text
+O B I
+  U
+  N
+```
+
+The opponent's `bun` is still worth 5 points because the B already on the board counts too.
+
+### Our Simplified Version
+
+The real game has many more rules, such as:
+
+- The board
+- Bonus squares (double letter, triple word, etc.)
+- Blank tiles
+- A 50-point bonus for using all 7 tiles
+
+In this lab, we ignore all of that.
+
+We will only answer this question:
+
+> Given the letters in my rack, which words can I make, and how many points is each one worth?
+
+Each letter in your rack can be used at most once, and you do not have to use all of your letters.
+
+---
+
+## What to Program?
+
+In this lab assignment, you are going to make your own Scrabble word finder function, `scrabble_words()`.
+
+You will give it a string of letters, and it will:
+
+1. Print a table of every word you can make with those letters, along with its point value, in descending order of points.
+2. Return the same information as a list of `(points, word)` tuples.
+
+### Example
+
+If I input `'buoni'` as my string of letters, this is what I get. The table is printed by the function, and the last line is the list that the function returns, which IDLE displays for us.
+
+```python
+>>> scrabble_words('buoni')
+obi      5
+nub      5
+nob      5
+nib      5
+bun      5
+bio      5
+bin      5
+bi       4
+uni      3
+ion      3
+on       2
+nu       2
+no       2
+in       2
+u        1
+i        1
+
+[(5, 'obi'), (5, 'nub'), (5, 'nob'), (5, 'nib'), (5, 'bun'),
+ (5, 'bio'), (5, 'bin'), (4, 'bi'), (3, 'uni'), (3, 'ion'),
+ (2, 'on'), (2, 'nu'), (2, 'no'), (2, 'in'), (1, 'u'), (1, 'i')]
+```
+
+You will first define three helper functions, which you will then use in the main `scrabble_words()` function.
+
+The section **Putting It All Together** describes what `scrabble_words()` is supposed to do and how to call the helper functions. If you want to see the big picture, start reading that section first.
+
+---
+
+## Conventions Used in This Lab
+
+- Letters are always lowercase.
+- You can assume the string of letters given to `scrabble_words()` contains only lowercase letters `a-z`.
+- You don't need to convert uppercase letters to lowercase.
+- The list `WORDS` in `wordlist.py` is the only source of valid words.
+- Follow Python's naming conventions (PEP 8):
+  - Function and variable names use `lowercase_with_underscores`.
+  - Constants use `UPPERCASE_WITH_UNDERSCORES`.
+
+## Functions to Implement
+
+You must implement the following functions:
+
+1. `can_make_word(word, letters)`
+2. `get_word_points(word, letter_points)`
+3. `print_word_point_pairs(point_word_list, letters)`
+4. `scrabble_words(letters)`
+
+You will also define one constant, `LETTER_POINTS`, near the top of `scrabble.py` (see the starter code).
+
+---
+
+## Function Details
+
+You must write these functions yourself and understand how to approach the problem, since you will likely see a similar function on the final exam.
+
+### 1. `can_make_word(word, letters)`
+
+**Return:** `True` or `False`
+
+Write a function that answers the question:
+
+Can I form the word `word` from the string of letters `letters`?
+
+The function should return a boolean.
+
+**Requirements:**
+
+- Each available letter can only be used once in creating a word.
+- If `letters` contains a letter several times (like the two o's in `'moon'`), then you can use that letter that many times.
+- You do not need to use all of the letters in `letters`.
+- The order of the letters doesn't matter.
+
+For example:
+
+```python
+can_make_word('ape', 'pae')  # True
+```
+
+- If `word` or `letters` is not a string, return `False`.
+- The empty string is not a word, so `can_make_word('', 'abc')` is `False`.
+- Your function must not modify its arguments. Strings can't be modified anyway, but if you convert `letters` to a list, work on that copy.
+
+Try to write an algorithm on paper first before attempting to write the code. Think about the list functions at your disposal and the tools you've learned up till now.
+
+**Hint:** Converting `letters` to a list and using its `remove()` method may come in handy.
+
+In the example above, if:
+
+```python
+letters = 'buoni'
+word = 'boon'
+```
+
+Then `can_make_word()` should return `False`, because there is only one `o`.
+
+### 2. `get_word_points(word, letter_points)`
+
+**Return:** An integer (the point value of a word)
+
+Write a function that calculates and returns the total point value of `word`, given the Python dictionary `letter_points`, which consists of `letter: point_value` pairs.
+
+**Requirements:**
+
+- If a character in `word` is not a key in the dictionary, its value is 0. (We use this to deal with characters that aren't worth any points.)
+- If `word` is not a string or `letter_points` is not a dictionary, return `0`.
+- The empty string is worth `0` points.
+- Don't convert the case of the letters. The keys of `letter_points` are lowercase, and `word` is expected to be lowercase as well.
+
+**Important:** You do not need to create the `letter_points` dictionary in this function. It is a parameter. The constant `LETTER_POINTS` is passed to this function from `scrabble_words()`.
+
+### 3. `print_word_point_pairs(point_word_list, letters)`
+
+**Return:** Nothing. This function only prints a formatted table.
+
+Write a function that prints the `(points, word)` pairs in `point_word_list` to the screen, one pair per line, in the same order as they appear in the list.
+
+Each line consists of the word followed by its points.
+
+`point_word_list` is a list of `(points, word)` tuples (points first, then word).
+
+When `letters` is `'buoni'`, `point_word_list` might look like:
+
+```python
+[
+    (5, 'obi'),
+    (5, 'nub'),
+    (5, 'nob'),
+    (5, 'nib'),
+    (5, 'bun'),
+    (5, 'bio'),
+    (5, 'bin'),
+    (4, 'bi'),
+    (3, 'uni'),
+    (3, 'ion'),
+    (2, 'on'),
+    (2, 'nu'),
+    (2, 'no'),
+    (2, 'in'),
+    (1, 'u'),
+    (1, 'i')
+]
+```
+
+**Formatting requirements:**
+
+- Each word must be left-justified.
+- The word column must have a width of 4 more than the number of letters in `letters`.
+- The point value follows immediately afterward, with no extra spaces.
+
+For `'buoni'` (5 letters), the width is 9, so the line for `(5, 'obi')` is:
+
+```text
+obi      5
+```
+
+You can do this with an f-string using a nested field for the width:
+
+```python
+f'{word:<{width}}{points}'
+```
+
+Try to work out why this works! You can also use the `format()` string method.
+
+If `point_word_list` is empty, print nothing.
+
+**Expected output for `'buoni'`:**
+
+```text
+obi      5
+nub      5
+nob      5
+nib      5
+bun      5
+bio      5
+bin      5
+bi       4
+uni      3
+ion      3
+on       2
+nu       2
+no       2
+in       2
+u        1
+i        1
+```
+
+---
+
+## Putting It All Together
+
+### 4. `scrabble_words(letters)`
+
+**Return:** A list of `(points, word)` tuples.
+
+Here you will call upon the helper functions created in steps 1-3 to find all the words (from `WORDS`) that can be formed from the letters contained in `letters`.
+
+Follow these steps:
+
+**Step 1: Import the word list**
+
+Import the list of words at the top of your file with:
+
+```python
+from wordlist import WORDS
+```
+
+This line is already included in the starter code.
+
+**Step 2: Find playable words**
+
+Create a list of all the words that can be made with `letters` by looping through every word in `WORDS` and checking if it can be made with `letters`.
+
+You will want to call the helper function `can_make_word()`.
+
+Name this list:
+
+```python
+playable_words
+```
+
+**Step 3: Calculate point values**
+
+Use the dictionary `LETTER_POINTS` (defined at the top of the starter code), which contains the letter-to-point-value pairs.
+
+Create a list of tuples consisting of `(points, word)` pairs by looping through `playable_words` and getting the point value of each word.
+
+Name this list:
+
+```python
+point_word_list
+```
+
+To calculate the points, call the helper function `get_word_points()`.
+
+**Step 4: Sort the results**
+
+Sort `point_word_list` in descending order.
+
+You can use the list method `sort()`, which compares tuples by their first entry (the points), and if two entries are equal, by their second entry (the word).
+
+However, `sort()` arranges a list in ascending order by default. Can you think of a way to reverse this?
+
+**Hint:** Look at the optional parameter `reverse`.
+
+Words with the same number of points therefore end up in reverse alphabetical order, as you can see in the example above (`obi`, `nub`, `nob`, ...).
+
+**Step 5: Print the results**
+
+Call `print_word_point_pairs()` to print the formatted table to the screen.
+
+**Step 6: Return the results**
+
+Return the sorted `point_word_list`.
+
+If no word can be made, `scrabble_words()` prints nothing and returns an empty list:
+
+```python
+[]
+```
+
+**Test your function:** Run the example shown above:
+
+```python
+scrabble_words('buoni')
+```
+
+Compare your output to what is shown in the instructions.
+
+---
+
+## Write Test Code
+
+You must write your own tests for the following functions:
+
+- `can_make_word(word, letters)`
+- `get_word_points(word, letter_points)`
+
+Write the test code **before** you implement the functions. This is a way of demonstrating that you understand what each function is supposed to do.
+
+Use Python's `assert` statement to write tests.
+
+An `assert` does nothing if its condition is true, and raises an `AssertionError` (which stops the program) if the condition is false.
+
+If you run your test file and nothing but the final `"All tests passed!"` message appears, all your tests passed.
+
+### Recommended Test Coverage
+
+We recommend writing at least 3-5 test cases per function, but feel free to write more until you're confident in your solution.
+
+Think about corner cases, such as:
+
+- Repeated letters
+- An empty string
+- The wrong type of input
+
+### Testing Other Functions
+
+You should test `print_word_point_pairs()` and `scrabble_words()` manually, although you are welcome to write test code for them as well.
+
+Because `scrabble_words()` returns a list, it is easy to test with an `assert`.
+
+### Test File
+
+Put your test code in:
+
+```text
+scrabble_tests.py
+```
+
+Submit it along with your `scrabble.py` file.
+
+**Example test file:**
+
+```python
+from scrabble import (
+    can_make_word,
+    get_word_points,
+    scrabble_words,
+    LETTER_POINTS
+)
+
+# can_make_word
+assert ...
+
+# More tests
+
+
+# get_word_points
+assert get_word_points('ape', LETTER_POINTS) == 5
+assert get_word_points('', LETTER_POINTS) == 0
+assert get_word_points('a!', LETTER_POINTS) == 1
+
+# More tests
+
+
+# scrabble_words (optional)
+assert scrabble_words('zzz') == []
+assert scrabble_words('buoni')[0] == (5, 'obi')
+
+print('All tests passed!')
+```
+
+Gradescope will use test cases different from the tests that you wrote in `scrabble_tests.py`.
+
+Make sure that your code is neatly formatted, variable names are reasonable, and every function includes a docstring.
+
+---
+
+## Starter Code
+
+### `scrabble.py`
+
+```python
+# Student: (insert your name here)
+# Make sure to read the comments for each function.
+from wordlist import WORDS
+
+# The point value of each letter.
+LETTER_POINTS = {
+    'a': 1, 'b': 3, 'c': 3, 'd': 2, 'e': 1, 'f': 4,
+    'g': 2, 'h': 4, 'i': 1, 'j': 8, 'k': 5, 'l': 1,
+    'm': 3, 'n': 1, 'o': 1, 'p': 3, 'q': 10, 'r': 1,
+    's': 1, 't': 1, 'u': 1, 'v': 4, 'w': 4, 'x': 8,
+    'y': 4, 'z': 10
+}
+
+
+def can_make_word(word, letters):
+    """Check whether a word can be made from a string of letters.
+
+    Each letter in `letters` can be used at most once, and not all of the
+    letters need to be used.
+
+    :param word: the string we are checking.
+    :param letters: a string of letters we can use to build the word.
+    :return: True if the word can be made, False otherwise (including when
+        either argument is not a string, or when the word is empty).
+    """
+    return "stub"
+
+
+def get_word_points(word, letter_points):
+    """Return the total number of points of a word.
+
+    :param word: the string you want to calculate points for.
+    :param letter_points: a dictionary of (letter, value) pairs which gives
+        the point value of each letter. Letters that are not in the
+        dictionary are worth 0 points.
+    :return: The total point value of the word (an int). If the arguments
+        have the wrong type, return 0.
+    """
+    return "stub"
+
+
+def print_word_point_pairs(point_word_list, letters):
+    """Print the contents of point_word_list in the format described in the
+    lab instructions.
+
+    :param point_word_list: a list of (points, word) tuples.
+    :param letters: the string of letters that the words were made from. It
+        determines the width of the word column (len(letters) + 4).
+    :return: None
+    """
+    return
+
+
+def scrabble_words(letters):
+    """Find all words that can be made from a string of letters.
+
+    Prints a table of the words and their points, from most to least
+    points, and also returns them. It should use the helper functions
+    defined above to do so.
+
+    :param letters: a string of (lowercase) letters we are using.
+    :return: A list of (points, word) tuples, sorted in descending order.
+    """
+    return "stub"
+```
+
+### What `scrabble_tests.py` Should Look Like
+
+```python
+# Student: (insert your name here)
+from scrabble import can_make_word, get_word_points, scrabble_words, LETTER_POINTS
+
+# can_make_word
+assert ...
+
+# More tests
+
+
+# get_word_points
+assert get_word_points('ape', LETTER_POINTS) == 5
+assert get_word_points('', LETTER_POINTS) == 0
+assert get_word_points('a!', LETTER_POINTS) == 1
+
+# More tests
+
+
+# scrabble_words (optional)
+assert scrabble_words('zzz') == []
+assert scrabble_words('buoni')[0] == (5, 'obi')
+
+print('All tests passed!')
+```
+
+---
+
+## Running the Final Product
+
+You can load your `scrabble.py` in IDLE (Run > Run Module) and then call `scrabble_words()` in IDLE's interactive shell.
+
+In `scrabble_words()`, you must call `print_word_point_pairs()` once to print the table to the screen, and you must return the sorted list of `(points, word)` tuples.
+
+Gradescope test cases will fail if you forget to return the list.
+
+Make sure that you return the correct value(s) when the docstring or instructions ask you to return, and print when you need to display values on the screen.
+
+Remember that these are different things:
+
+- `print()` shows something to the person running the program.
+- `return` hands a value back to the code that called the function.
+
+---
+
+## Submission
+
+Upload the following files to the Scrabble Lab assignment on Gradescope:
+
+- `scrabble.py`
+- `scrabble_tests.py`
+
+You do **not** need to upload `wordlist.py`. The autograder has its own copy, so any changes you make to your local copy would not be used.
+
+Once you're done writing your functions, navigate to the Lab assignment on Gradescope and upload your `scrabble.py` and `scrabble_tests.py` files.
+
+---
+
+## Acknowledgement
+
+Thanks to Matthew Buoni for this lab!
