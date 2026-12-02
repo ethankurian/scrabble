@@ -128,7 +128,7 @@ def scrabble_words(letters):
     for word in playable_words:
         points = get_word_points(word, LETTER_POINTS)
         point_word_list.append((points, word))
-        
+
     # Sort from largest to smallest
     point_word_list.sort(reverse=True)
 
